@@ -1,0 +1,687 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>7月排班表</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#FAFAF8;
+    --card:#FFFFFF;
+    --text:#1C1B1A;
+    --text-muted:#767370;
+    --border:#E7E4DF;
+    --border-soft:#F0EDE8;
+
+    --round:#2E5AA8;
+    --round-bg:#EAF1FC;
+    --round-border:#C9DBF5;
+
+    --clinic:#7A4FB5;
+    --clinic-bg:#F3EDFB;
+    --clinic-border:#DECBF2;
+
+    --vac:#B5442E;
+    --vac-bg:#FBEAE6;
+    --vac-border:#F0C9BE;
+
+    --special:#A9750C;
+    --special-bg:#FBF1DC;
+    --special-border:#EEDBA4;
+
+    --weekend-bg:#F4F2EE;
+    --today-ring:#1C6E5D;
+
+    --radius:10px;
+  }
+
+  *{box-sizing:border-box;}
+
+  body{
+    margin:0;
+    background:var(--bg);
+    color:var(--text);
+    font-family:'Noto Sans TC','Inter',sans-serif;
+    -webkit-font-smoothing:antialiased;
+    padding:28px 20px 60px;
+  }
+
+  .wrap{max-width:1160px;margin:0 auto;}
+
+  /* ---------- Header ---------- */
+  header{
+    display:flex;
+    align-items:flex-end;
+    justify-content:space-between;
+    flex-wrap:wrap;
+    gap:16px;
+    margin-bottom:22px;
+    padding-bottom:18px;
+    border-bottom:1px solid var(--border);
+  }
+  .title-block{display:flex;align-items:baseline;gap:12px;}
+  h1{
+    font-size:26px;
+    font-weight:900;
+    margin:0;
+    letter-spacing:0.5px;
+  }
+  .title-en{
+    font-family:'Inter',sans-serif;
+    font-size:12px;
+    letter-spacing:2.5px;
+    text-transform:uppercase;
+    color:var(--text-muted);
+    font-weight:600;
+  }
+  .people-tag{
+    font-family:'Inter',sans-serif;
+    font-size:12.5px;
+    color:var(--text-muted);
+  }
+  .people-tag b{color:var(--text);font-weight:600;}
+
+  /* ---------- Legend ---------- */
+  .legend{
+    display:flex;
+    flex-wrap:wrap;
+    gap:10px 20px;
+    margin-bottom:20px;
+    font-size:12.5px;
+    color:var(--text-muted);
+  }
+  .legend-item{display:flex;align-items:center;gap:6px;}
+  .dot{width:9px;height:9px;border-radius:50%;flex-shrink:0;}
+  .dot.round{background:var(--round);}
+  .dot.clinic{background:var(--clinic);}
+  .dot.vac{background:var(--vac);}
+  .dot.special{background:var(--special);}
+  .dot.weekend{background:var(--text-muted);opacity:0.35;}
+
+  /* ---------- Summary cards ---------- */
+  .summary-heading{
+    font-size:13px;
+    font-weight:700;
+    color:var(--text-muted);
+    margin:28px 0 10px;
+    letter-spacing:1px;
+  }
+  .summary{
+    display:grid;
+    grid-template-columns:repeat(4,1fr);
+    gap:12px;
+    margin-bottom:8px;
+  }
+  .p-card{
+    background:var(--card);
+    border:1px solid var(--border);
+    border-radius:var(--radius);
+    padding:14px 16px;
+  }
+  .p-card .name{
+    font-size:16px;
+    font-weight:700;
+    margin-bottom:2px;
+  }
+  .p-card .vac-range{
+    font-family:'Inter',sans-serif;
+    font-size:11.5px;
+    color:var(--vac);
+    margin-bottom:10px;
+  }
+  .p-card .count-row{
+    display:flex;
+    align-items:baseline;
+    gap:5px;
+    margin-bottom:8px;
+  }
+  .p-card .count{
+    font-family:'Inter',sans-serif;
+    font-size:22px;
+    font-weight:700;
+  }
+  .p-card .count-label{
+    font-size:12px;
+    color:var(--text-muted);
+  }
+  .bar-track{
+    width:100%;
+    height:5px;
+    border-radius:3px;
+    background:var(--border-soft);
+    overflow:hidden;
+  }
+  .bar-fill{
+    height:100%;
+    background:var(--today-ring);
+    border-radius:3px;
+    transition:width .25s ease;
+  }
+
+  /* ---------- Progress + actions ---------- */
+  .toolbar{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    flex-wrap:wrap;
+    gap:10px;
+    margin-bottom:14px;
+  }
+  .progress-text{
+    font-size:13px;
+    color:var(--text-muted);
+  }
+  .progress-text b{color:var(--text);}
+  .actions{display:flex;gap:8px;}
+  button{
+    font-family:'Noto Sans TC','Inter',sans-serif;
+    font-size:12.5px;
+    font-weight:600;
+    padding:8px 14px;
+    border-radius:8px;
+    border:1px solid var(--border);
+    background:var(--card);
+    color:var(--text);
+    cursor:pointer;
+  }
+  button:hover{border-color:var(--text-muted);}
+  button.primary{
+    background:var(--today-ring);
+    border-color:var(--today-ring);
+    color:#fff;
+  }
+  button:focus-visible, select:focus-visible{
+    outline:2px solid var(--today-ring);
+    outline-offset:2px;
+  }
+  .toast{
+    font-size:12.5px;
+    color:var(--today-ring);
+    font-weight:600;
+    opacity:0;
+    transition:opacity .2s ease;
+  }
+  .toast.show{opacity:1;}
+
+  /* ---------- Calendar ---------- */
+  .weekday-row{
+    display:grid;
+    grid-template-columns:repeat(7,1fr);
+    gap:8px;
+    margin-bottom:6px;
+  }
+  .weekday-row div{
+    text-align:center;
+    font-size:12px;
+    font-weight:700;
+    color:var(--text-muted);
+    padding:2px 0;
+  }
+  .grid{
+    display:grid;
+    grid-template-columns:repeat(7,1fr);
+    gap:8px;
+  }
+  .cell{
+    background:var(--card);
+    border:1px solid var(--border);
+    border-radius:var(--radius);
+    min-height:150px;
+    padding:9px 9px 10px;
+    display:flex;
+    flex-direction:column;
+    gap:6px;
+    position:relative;
+  }
+  .cell.weekend{background:var(--weekend-bg);}
+  .cell.empty{background:transparent;border:none;min-height:0;}
+  .cell.today{
+    box-shadow:0 0 0 2px var(--today-ring) inset;
+  }
+  .date-row{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+  }
+  .date-num{
+    font-family:'Inter',sans-serif;
+    font-size:15px;
+    font-weight:700;
+  }
+  .today-pill{
+    font-size:9.5px;
+    font-weight:700;
+    color:var(--today-ring);
+    background:#E7F3EF;
+    border-radius:999px;
+    padding:1px 6px;
+  }
+  .indicators{display:flex;gap:4px;}
+  .indicators .dot{width:6px;height:6px;}
+
+  .badge{
+    font-size:10.5px;
+    line-height:1.35;
+    border-radius:6px;
+    padding:3px 6px;
+    border:1px solid transparent;
+    font-weight:500;
+  }
+  .badge.round{
+    background:var(--round-bg);
+    border-color:var(--round-border);
+    color:var(--round);
+  }
+  .badge.round .t{font-family:'Inter',sans-serif;font-weight:700;}
+  .badge.round .tentative{
+    font-style:italic;
+    opacity:0.85;
+  }
+  .badge.clinic{
+    background:var(--clinic-bg);
+    border-color:var(--clinic-border);
+    color:var(--clinic);
+  }
+  .badge.vac{
+    background:var(--vac-bg);
+    border-color:var(--vac-border);
+    color:var(--vac);
+    font-weight:700;
+  }
+  .badge.special{
+    background:var(--special-bg);
+    border-color:var(--special-border);
+    color:var(--special);
+    font-weight:700;
+  }
+
+  .spacer{flex:1;}
+
+  .rest-row{
+    display:flex;
+    flex-direction:column;
+    gap:3px;
+  }
+  .rest-row label{
+    font-size:9.5px;
+    color:var(--text-muted);
+    font-weight:600;
+  }
+  select{
+    font-family:'Noto Sans TC','Inter',sans-serif;
+    font-size:12px;
+    padding:5px 6px;
+    border-radius:6px;
+    border:1px solid var(--border);
+    background:#fff;
+    color:var(--text);
+  }
+  select.filled{
+    border-color:var(--today-ring);
+    background:#F1F8F5;
+    font-weight:700;
+  }
+  select:disabled{
+    background:var(--border-soft);
+    color:var(--text-muted);
+  }
+
+  footer{
+    margin-top:26px;
+    font-size:11.5px;
+    color:var(--text-muted);
+    line-height:1.7;
+    border-top:1px solid var(--border);
+    padding-top:14px;
+  }
+
+  @media (max-width:820px){
+    .summary{grid-template-columns:repeat(2,1fr);}
+  }
+
+  @media (max-width:640px){
+    body{padding:18px 10px 40px;}
+    h1{font-size:21px;}
+    .summary{grid-template-columns:repeat(2,1fr);}
+    .weekday-row, .grid{grid-template-columns:repeat(7,1fr);gap:5px;}
+    .weekday-row div{font-size:10px;}
+    .cell{min-height:130px;padding:6px;gap:4px;border-radius:8px;}
+    .date-num{font-size:12.5px;}
+    .badge{font-size:9px;padding:2px 4px;}
+    select{font-size:10.5px;padding:4px;}
+    .rest-row label{font-size:8.5px;}
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    *{transition:none !important;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="title-block">
+      <div>
+        <div class="title-en">Duty Roster · July 2026</div>
+        <h1>7月排班表</h1>
+      </div>
+    </div>
+    <div class="people-tag">排班人員：<b>李・葉・黃・陸</b></div>
+  </header>
+
+  <div class="legend">
+    <div class="legend-item"><span class="dot round"></span>Chart Round</div>
+    <div class="legend-item"><span class="dot clinic"></span>陳俊賓醫師門診</div>
+    <div class="legend-item"><span class="dot vac"></span>治療室（不排班）</div>
+    <div class="legend-item"><span class="dot special"></span>特休／補休</div>
+    <div class="legend-item"><span class="dot weekend"></span>週末</div>
+  </div>
+
+  <div class="toolbar">
+    <div class="progress-text" id="progressText"><b>0</b> / 31 天已安排留守人員</div>
+    <div class="actions">
+      <span class="toast" id="toast">已複製到剪貼簿</span>
+      <button id="copyBtn">複製排班文字</button>
+      <button id="resetBtn">清除全部</button>
+    </div>
+  </div>
+
+  <div class="weekday-row">
+    <div>日</div><div>一</div><div>二</div><div>三</div><div>四</div><div>五</div><div>六</div>
+  </div>
+  <div class="grid" id="grid"></div>
+
+  <div class="summary-heading">留守天數統計</div>
+  <div class="summary" id="summary"></div>
+
+  <footer>
+    ・治療室人員於治療室期間不會出現在「留守」下拉選單中，請確認排班時已自動排除。<br>
+    ・標示為特休／補休當天，該人員同樣不會出現在「留守」下拉選單中。<br>
+    ・週末（六、日）不排班，維持淨空，不顯示任何標示。<br>
+    ・7/6 Chart Round 時間標示為暫定，如有異動請自行更新。<br>
+    ・此頁面的排班結果會嘗試自動儲存；若在此環境無法儲存，請使用「複製排班文字」功能另行保存。
+  </footer>
+
+</div>
+
+<script>
+(function(){
+  const PEOPLE = ['李','葉','黃','陸'];
+
+  const VACATIONS = {
+    '陸': {start:'2026-07-01', end:'2026-07-08'},
+    '黃': {start:'2026-07-09', end:'2026-07-16'},
+    '李': {start:'2026-07-17', end:'2026-07-24'},
+    '葉': {start:'2026-07-27', end:'2026-07-31'}
+  };
+
+  const CHART_ROUNDS = {
+    '2026-07-02': {time:'11:00–12:00', note:''},
+    '2026-07-06': {time:'09:00–10:00', note:'暫定'},
+    '2026-07-07': {time:'10:00–11:00', note:''},
+    '2026-07-14': {time:'10:00–11:00', note:''},
+    '2026-07-30': {time:'14:30–15:30', note:''}
+  };
+
+  // Individual single-day leave, separate from the multi-day 治療室 blocks above.
+  const SPECIAL_LEAVE = [
+    {person:'黃', date:'2026-07-10', type:'特休'},
+    {person:'李', date:'2026-07-31', type:'特休'},
+    {person:'葉', date:'2026-07-17', type:'補休'},
+    {person:'葉', date:'2026-07-20', type:'補休'}
+  ];
+
+  // JS getDay(): 0=Sun,1=Mon,2=Tue,3=Wed,4=Thu,5=Fri,6=Sat
+  const CLINIC_BY_WEEKDAY = {
+    1: '上午門診',
+    2: '下午門診',
+    3: '下午門診',
+    4: '上午門診',
+    5: '下午門診'
+  };
+
+  const STORAGE_KEY = 'schedule-2026-07';
+  const TODAY_STR = '2026-07-01';
+
+  let schedule = {}; // dateStr -> person
+
+  function pad(n){ return n < 10 ? '0'+n : ''+n; }
+
+  function toDateStr(y,m,d){ return y+'-'+pad(m+1)+'-'+pad(d); }
+
+  function isOnVacation(person, dateStr){
+    const v = VACATIONS[person];
+    if(!v) return false;
+    return dateStr >= v.start && dateStr <= v.end;
+  }
+
+  function getSpecialLeave(dateStr){
+    return SPECIAL_LEAVE.filter(e => e.date === dateStr);
+  }
+
+  function isSpecialLeave(person, dateStr){
+    return SPECIAL_LEAVE.some(e => e.person === person && e.date === dateStr);
+  }
+
+  function availablePeople(dateStr){
+    return PEOPLE.filter(p => !isOnVacation(p, dateStr) && !isSpecialLeave(p, dateStr));
+  }
+
+  function buildDays(){
+    const days = [];
+    const year = 2026, month = 6; // July (0-indexed)
+    const daysInMonth = new Date(year, month+1, 0).getDate();
+    for(let d=1; d<=daysInMonth; d++){
+      const dateObj = new Date(year, month, d);
+      const weekday = dateObj.getDay();
+      days.push({
+        dateStr: toDateStr(year, month, d),
+        day: d,
+        weekday: weekday
+      });
+    }
+    return days;
+  }
+
+  const DAYS = buildDays();
+  const leadingBlanks = DAYS[0].weekday; // number of empty cells before day 1
+
+  async function loadSchedule(){
+    try{
+      const res = await window.storage.get(STORAGE_KEY);
+      if(res && res.value) return JSON.parse(res.value);
+    }catch(e){
+      // no persisted data yet, or storage unavailable — start fresh
+    }
+    return {};
+  }
+
+  async function saveSchedule(){
+    try{
+      await window.storage.set(STORAGE_KEY, JSON.stringify(schedule));
+    }catch(e){
+      // storage unavailable in this environment; state still works in-memory
+      console.warn('無法儲存排班資料，僅保留於目前頁面中', e);
+    }
+  }
+
+  function renderSummary(){
+    const el = document.getElementById('summary');
+    el.innerHTML = PEOPLE.map(p => {
+      const count = Object.values(schedule).filter(v => v === p).length;
+      const v = VACATIONS[p];
+      const vRange = v.start.slice(5).replace('-','/') + '–' + v.end.slice(5).replace('-','/');
+      const pct = Math.min(100, Math.round((count / 10) * 100)); // rough visual scale
+      return `
+        <div class="p-card">
+          <div class="name">${p}</div>
+          <div class="vac-range">治療室 ${vRange}</div>
+          <div class="count-row">
+            <span class="count">${count}</span>
+            <span class="count-label">天留守</span>
+          </div>
+          <div class="bar-track"><div class="bar-fill" style="width:${pct}%"></div></div>
+        </div>
+      `;
+    }).join('');
+
+    const assigned = Object.keys(schedule).filter(k => schedule[k]).length;
+    const assignableDays = DAYS.filter(d => d.weekday !== 0 && d.weekday !== 6).length;
+    document.getElementById('progressText').innerHTML =
+      `<b>${assigned}</b> / ${assignableDays} 天（平日）已安排留守人員`;
+  }
+
+  function weekdayLabel(w){
+    return ['日','一','二','三','四','五','六'][w];
+  }
+
+  function renderCalendar(){
+    const grid = document.getElementById('grid');
+    let html = '';
+
+    for(let i=0; i<leadingBlanks; i++){
+      html += `<div class="cell empty"></div>`;
+    }
+
+    DAYS.forEach(({dateStr, day, weekday}) => {
+      const isWeekend = (weekday === 0 || weekday === 6);
+      const isToday = (dateStr === TODAY_STR);
+
+      // Weekends stay completely blank: no chart round, no clinic,
+      // no 治療室 badge, no 留守 dropdown.
+      if(isWeekend){
+        html += `
+          <div class="cell weekend" data-date="${dateStr}">
+            <div class="date-row">
+              <span class="date-num">${day}</span>
+              ${isToday ? '<span class="today-pill">今天</span>' : ''}
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      const round = CHART_ROUNDS[dateStr];
+      const clinic = CLINIC_BY_WEEKDAY[weekday];
+      const vacPeople = PEOPLE.filter(p => isOnVacation(p, dateStr));
+      const specialEntries = getSpecialLeave(dateStr);
+      const avail = availablePeople(dateStr);
+      const current = schedule[dateStr] || '';
+
+      let indicatorDots = '';
+      if(round) indicatorDots += `<span class="dot round"></span>`;
+      if(clinic) indicatorDots += `<span class="dot clinic"></span>`;
+      if(vacPeople.length) indicatorDots += `<span class="dot vac"></span>`;
+      if(specialEntries.length) indicatorDots += `<span class="dot special"></span>`;
+
+      let badges = '';
+      if(round){
+        badges += `<div class="badge round">Chart Round <span class="t">${round.time}</span>${round.note ? ` <span class="tentative">(${round.note})</span>` : ''}</div>`;
+      }
+      if(clinic){
+        badges += `<div class="badge clinic">陳醫師${clinic}</div>`;
+      }
+      // 治療室 no longer shown as text in the calendar cell — the small
+      // indicator dot above (and the 留守 dropdown filtering) still reflect it.
+      specialEntries.forEach(e => {
+        badges += `<div class="badge special">${e.person}　${e.type}</div>`;
+      });
+
+      const options = [`<option value="">— 請選擇 —</option>`]
+        .concat(avail.map(p => `<option value="${p}" ${p===current ? 'selected' : ''}>${p}</option>`))
+        .join('');
+
+      const disabled = avail.length === 0 ? 'disabled' : '';
+
+      html += `
+        <div class="cell ${isToday ? 'today' : ''}" data-date="${dateStr}">
+          <div class="date-row">
+            <span class="date-num">${day}</span>
+            ${isToday ? '<span class="today-pill">今天</span>' : `<span class="indicators">${indicatorDots}</span>`}
+          </div>
+          ${badges}
+          <div class="spacer"></div>
+          <div class="rest-row">
+            <label>留守</label>
+            <select class="rest-select ${current ? 'filled' : ''}" data-date="${dateStr}" ${disabled}>
+              ${options}
+            </select>
+          </div>
+        </div>
+      `;
+    });
+
+    grid.innerHTML = html;
+
+    grid.querySelectorAll('.rest-select').forEach(sel => {
+      sel.addEventListener('change', async (e) => {
+        const date = e.target.getAttribute('data-date');
+        const val = e.target.value;
+        if(val){
+          schedule[date] = val;
+        }else{
+          delete schedule[date];
+        }
+        e.target.classList.toggle('filled', !!val);
+        renderSummary();
+        await saveSchedule();
+      });
+    });
+  }
+
+  function scheduleToText(){
+    const lines = ['7月排班表 — 留守人員（平日）', ''];
+    DAYS.forEach(({dateStr, day, weekday}) => {
+      if(weekday === 0 || weekday === 6) return; // weekends stay blank
+      const person = schedule[dateStr] || '未排';
+      lines.push(`7/${day}（${weekdayLabel(weekday)}） 留守：${person}`);
+    });
+    return lines.join('\n');
+  }
+
+  function showToast(){
+    const t = document.getElementById('toast');
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 1600);
+  }
+
+  async function copySchedule(){
+    const text = scheduleToText();
+    try{
+      await navigator.clipboard.writeText(text);
+      showToast();
+    }catch(e){
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      try{ document.execCommand('copy'); showToast(); }catch(err){ /* ignore */ }
+      document.body.removeChild(ta);
+    }
+  }
+
+  async function resetSchedule(){
+    if(!confirm('確定要清除所有已排的留守人員嗎？此動作無法復原。')) return;
+    schedule = {};
+    renderSummary();
+    renderCalendar();
+    await saveSchedule();
+  }
+
+  async function init(){
+    schedule = await loadSchedule();
+    renderSummary();
+    renderCalendar();
+    document.getElementById('copyBtn').addEventListener('click', copySchedule);
+    document.getElementById('resetBtn').addEventListener('click', resetSchedule);
+  }
+
+  init();
+})();
+</script>
+</body>
+</html>
